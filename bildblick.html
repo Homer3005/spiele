@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#16243f">
+<title>Bildblick</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg1:#16243f; --bg2:#3f4a7e; --bg3:#a8553c;
+  --ink:#1b1b28; --ink2:#575167; --ink3:#8b8599;
+  --card:#ffffff; --line:#ece8f0;
+  --acc:#b5553a; --acc2:#3f6f9c;
+  --ok:#16a34a; --okbg:#eafaf0; --bad:#dc2626; --badbg:#fdecec;
+}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+  color:var(--ink);
+  background:linear-gradient(135deg,var(--bg1) 0%,var(--bg2) 55%,var(--bg3) 100%);
+  background-attachment:fixed;
+  min-height:100%;
+  display:flex;align-items:flex-start;justify-content:center;
+  padding:24px 16px calc(32px + env(safe-area-inset-bottom));
+}
+.app{width:100%;max-width:480px}
+.screen{display:none;animation:in .25s ease}
+.screen.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.card{background:var(--card);border-radius:26px;padding:28px 22px;box-shadow:0 24px 60px rgba(10,15,40,.34)}
+
+/* ---------- START ---------- */
+.crest{font-size:52px;text-align:center;line-height:1}
+h1{text-align:center;font-size:30px;font-weight:800;letter-spacing:-.6px;margin-top:10px}
+.sub{text-align:center;color:var(--ink2);font-size:14px;margin-top:6px;line-height:1.5}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0 18px}
+.stat{background:#fbf7f5;border:1px solid var(--line);border-radius:16px;padding:12px 6px;text-align:center}
+.stat b{display:block;font-size:19px;font-weight:800;color:var(--acc)}
+.stat span{display:block;font-size:10px;font-weight:700;letter-spacing:.9px;color:var(--ink3);margin-top:3px}
+.btn{
+  display:block;width:100%;border:0;cursor:pointer;
+  background:linear-gradient(90deg,var(--acc),#d08a3e);
+  color:#fff;font-size:17px;font-weight:800;
+  padding:17px;border-radius:16px;
+  box-shadow:0 10px 26px rgba(181,85,58,.38);
+  transition:transform .12s ease
+}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:none;color:var(--ink2);box-shadow:none;font-size:14px;font-weight:700;padding:14px}
+
+/* ---------- MODULE ---------- */
+h2{text-align:center;font-size:25px;font-weight:800;letter-spacing:-.4px}
+.mods{margin:18px 0 14px;display:flex;flex-direction:column;gap:10px}
+.mod{
+  display:flex;align-items:center;gap:13px;width:100%;
+  background:#fff;border:1px solid var(--line);border-radius:17px;
+  padding:14px 15px;cursor:pointer;text-align:left;
+  box-shadow:0 2px 8px rgba(20,15,50,.05);transition:transform .12s ease
+}
+.mod:active{transform:scale(.985)}
+.mod .ic{font-size:23px;width:30px;text-align:center;flex:0 0 auto}
+.mod .tx{flex:1;min-width:0}
+.mod .tx b{display:block;font-size:15px;font-weight:800;color:var(--ink)}
+.mod .tx span{display:block;font-size:12px;color:var(--ink3);margin-top:2px}
+.badge{font-size:10px;font-weight:800;letter-spacing:.5px;padding:5px 9px;border-radius:999px;background:#fbefe9;color:var(--acc);flex:0 0 auto}
+.badge.done{background:var(--okbg);color:var(--ok)}
+
+/* ---------- QUIZ ---------- */
+.top{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;color:#fff;padding:0 4px 9px;text-shadow:0 1px 4px rgba(0,0,0,.25)}
+.track{height:5px;background:rgba(255,255,255,.3);border-radius:99px;overflow:hidden;margin-bottom:16px}
+.fill{height:100%;width:0;background:#fff;border-radius:99px;transition:width .3s ease}
+.pills{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.pill{font-size:11px;font-weight:700;padding:5px 11px;border-radius:999px;background:#fbefe9;color:var(--acc);border:1px solid #f4ded2}
+.pill.t{background:#eef4fa;color:var(--acc2);border-color:#dde9f4}
+.q{font-size:20px;font-weight:800;line-height:1.35;letter-spacing:-.3px;margin-bottom:17px}
+.fig{background:#f7f5fa;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:16px;text-align:center}
+.fig svg{max-width:100%;height:auto;display:block;margin:0 auto}
+.fig .cap{font-size:11px;font-weight:700;color:var(--ink3);margin-top:9px;letter-spacing:.3px}
+.src{font-size:12px;color:var(--ink2);background:#f7f5fa;border-left:3px solid var(--acc2);border-radius:0 10px 10px 0;padding:10px 12px;margin-bottom:15px;line-height:1.5}
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{
+  display:flex;align-items:center;gap:12px;width:100%;
+  background:#fff;border:2px solid var(--line);border-radius:15px;
+  padding:14px 14px;cursor:pointer;text-align:left;
+  font-size:15px;font-weight:600;color:var(--ink);line-height:1.35;
+  transition:border-color .12s ease,transform .12s ease
+}
+.opt:active{transform:scale(.99)}
+.opt .k{
+  flex:0 0 auto;width:26px;height:26px;border-radius:9px;background:#fbefe9;color:var(--acc);
+  font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center
+}
+.opt .lbl{flex:1}
+.opt .mk{flex:0 0 auto;font-size:17px;opacity:0}
+.opt.good{border-color:var(--ok);background:var(--okbg)}
+.opt.good .mk{opacity:1}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.opt.bad .mk{opacity:1}
+.opt.dim{opacity:.4}
+.opt .num{flex:0 0 auto;font-size:12px;font-weight:800;color:var(--acc2)}
+
+.fb{margin-top:15px;border-radius:15px;padding:14px 15px;font-size:13.5px;line-height:1.55;border:1px solid}
+.fb.ok{background:var(--okbg);border-color:#b9ecc9}
+.fb.no{background:var(--badbg);border-color:#f7c9c9}
+.fb b{display:block;margin-bottom:5px;font-size:14px}
+.fb.ok b{color:var(--ok)}
+.fb.no b{color:var(--bad)}
+.fb i{font-style:normal;color:var(--ink2)}
+.next{margin-top:14px}
+
+/* ---------- SPICKER ---------- */
+.sheet{margin:16px 0 6px}
+.sh{border:1px solid var(--line);border-radius:16px;margin-bottom:9px;overflow:hidden}
+.sh>b{display:block;background:#fbf7f5;padding:13px 15px;font-size:14.5px;font-weight:800;cursor:pointer}
+.sh .body{display:none;padding:4px 15px 14px;font-size:13.5px;line-height:1.6;color:var(--ink2)}
+.sh.open .body{display:block}
+.sh .body u{display:block;text-decoration:none;font-weight:800;color:var(--ink);margin-top:11px}
+.sh .body u:first-child{margin-top:4px}
+
+/* ---------- ENDE ---------- */
+.endico{font-size:58px;text-align:center}
+.endgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0 18px}
+.hint{text-align:center;font-size:12px;color:rgba(255,255,255,.75);margin-top:16px;line-height:1.6}
+@media(max-width:380px){.q{font-size:18px}h1{font-size:26px}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ================= START ================= -->
+<section id="sStart" class="screen on">
+  <div class="card">
+    <div class="crest">&#128065;&#65039;</div>
+    <h1>Bildblick</h1>
+    <div class="sub">Die Bildanalyse &middot; Beschreibung &middot; Analyse &middot; Interpretation<br>Kunst 8. Klasse &middot; <span id="qTotal">0</span> Aufgaben</div>
+    <div class="stats">
+      <div class="stat"><b id="xpOut">0</b><span>XP</span></div>
+      <div class="stat"><b id="dayOut">0</b><span>TAGE</span></div>
+      <div class="stat"><b id="modOut">0/8</b><span>MODULE</span></div>
+    </div>
+    <button class="btn" onclick="go('sMods')">&#128640; Los geht&#39;s</button>
+    <button class="btn ghost" onclick="go('sSheet')">&#128214; Spickzettel</button>
+    <button class="btn ghost" onclick="resetAll()">Fortschritt zur&uuml;cksetzen</button>
+  </div>
+</section>
+
+<!-- ================= MODULE ================= -->
+<section id="sMods" class="screen">
+  <div class="card">
+    <h2>Module</h2>
+    <div class="sub">Was willst du &uuml;ben?</div>
+    <div class="mods" id="modList"></div>
+    <button class="btn" onclick="start('ALL')">&#127922; Alles gemischt</button>
+    <button class="btn ghost" onclick="go('sStart')">&larr; Zur&uuml;ck</button>
+  </div>
+</section>
+
+<!-- ================= SPICKZETTEL ================= -->
+<section id="sSheet" class="screen">
+  <div class="card">
+    <h2>Spickzettel</h2>
+    <div class="sub">Alle Fachbegriffe auf einen Blick. Tippe auf eine Zeile.</div>
+    <div class="sheet" id="sheetBox"></div>
+    <button class="btn ghost" onclick="go('sStart')">&larr; Zur&uuml;ck</button>
+  </div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section id="sQuiz" class="screen">
+  <div class="top"><span id="qPos">Frage 1 / 10</span><span id="qScore">&#9989; 0 richtig</span></div>
+  <div class="track"><div class="fill" id="qFill"></div></div>
+  <div class="card" id="qCard"></div>
+  <button class="btn ghost" style="color:rgba(255,255,255,.85)" onclick="quit()">&larr; Abbrechen</button>
+</section>
+
+<!-- ================= ENDE ================= -->
+<section id="sEnd" class="screen">
+  <div class="card">
+    <div class="endico" id="eIco">&#127942;</div>
+    <h2 id="eTitle">Geschafft!</h2>
+    <div class="sub" id="eSub"></div>
+    <div class="endgrid">
+      <div class="stat"><b id="eRight">0</b><span>RICHTIG</span></div>
+      <div class="stat"><b id="eQuote">0%</b><span>QUOTE</span></div>
+      <div class="stat"><b id="eXp">0</b><span>XP</span></div>
+    </div>
+    <button class="btn" onclick="again()">&#128260; Nochmal</button>
+    <button class="btn ghost" onclick="go('sMods')">Anderes Modul w&auml;hlen</button>
+  </div>
+</section>
+
+<div class="hint">Alle Module sind frei spielbar &ndash; keine Reihenfolge.</div>
+</div>
+
+<script>
+/* =========================================================
+   BILDBLICK - Die Bildanalyse
+   Grundlage: Arbeitsblaetter "Die Bildanalyse" vom 26.11.2026
+   (Uebung Roy Lichtenstein "M-Maybe" 1964 / Zusammenfassung
+   Leonardo da Vinci "Mona Lisa" 1506) sowie die Fachbegriffe
+   des Lehrplans Kunst Realschule Bayern (ISB-Leitfragen
+   Bildanalyse und Grundwissen Farbe).
+   ========================================================= */
+
+var MODS = [
+  {id:"meth",  ic:"🧭", name:"Aufbau & Methode",       src:"die drei Schritte"},
+  {id:"besch", ic:"👁️", name:"Bildbeschreibung",       src:"Teil I des Blatts"},
+  {id:"form",  ic:"🖼️", name:"Form & Realitätsgrad",   src:"II.1 Form"},
+  {id:"farbe", ic:"🎨", name:"Farbe",                  src:"II.2 Farbe"},
+  {id:"mal",   ic:"🖌️", name:"Malweise",               src:"II.3 Malweise"},
+  {id:"raum",  ic:"📐", name:"Raum",                   src:"II.4 Raum"},
+  {id:"komp",  ic:"🧩", name:"Komposition",            src:"II.5 Komposition"},
+  {id:"bild",  ic:"🔍", name:"Die zwei Bilder",        src:"Mona Lisa & M-Maybe"}
+];
+
+/* ---------------------------------------------------------
+   FRAGEN
+   t = Typ:  mc = Auswahl | tf = Wahr/Falsch | cl = Lückentext | or = Reihenfolge
+   c = Index der richtigen Antwort im Original-Array (wird gemischt)
+   svg = optionale eigene Schemazeichnung über der Frage
+   --------------------------------------------------------- */
+var Q = [
+
+/* ======== MODUL 1: AUFBAU & METHODE ======== */
+{m:"meth",t:"or",q:"Bringe die drei Schritte einer Bildanalyse in die richtige Reihenfolge.",items:["1. Bildbeschreibung","2. Bildanalyse","3. Bildinterpretation"],e:"Erst sagen, was zu sehen ist. Dann untersuchen, wie es gemacht ist. Zum Schluss deuten, was es bedeutet. Diese Reihenfolge steht oben auf deinem Blatt."},
+{m:"meth",t:"mc",q:"Wozu dient eine Bildanalyse?",o:["Herauszufinden, was zu sehen ist, wie es gestaltet wurde, wie es wirkt und welche Botschaft dahintersteckt","Herauszufinden, wie viel ein Bild wert ist","Zu beurteilen, ob ein Bild schön ist oder nicht","Den Künstler und sein Leben zu beschreiben"],c:0,e:"Genau so steht es im Einleitungstext deines Arbeitsblatts: eine genaue Untersuchung des Bildes."},
+{m:"meth",t:"mc",q:"Wie sollst du ein Bild beschreiben?",o:["So, als würdest du es jemandem erklären, der es noch nie gesehen hat","So kurz wie möglich, in Stichpunkten","Mit möglichst vielen Fachbegriffen, auch ohne Erklärung","Indem du vor allem deine Gefühle schilderst"],c:0,e:"Der Leser hat das Bild nicht vor sich. Alles, was du nicht sagst, fehlt ihm."},
+{m:"meth",t:"mc",q:"Was muss jede Aussage in einer Bildanalyse haben?",o:["Ein Beispiel aus dem Bild als Beleg","Eine Quellenangabe aus dem Internet","Einen Vergleich mit einem anderen Bild","Eine Jahreszahl"],c:0,e:"„Belege alle deine Aussagen mit Beispielen aus dem Bild.“ Nicht „die Farben wirken ruhig“, sondern „die gedämpften Brauntöne des Gewands wirken ruhig“."},
+{m:"meth",t:"mc",q:"In welchen Teil gehört der Satz: „Die Frau trägt ein dunkles Kleid und hat die Hände übereinandergelegt.“?",o:["Bildbeschreibung","Bildanalyse","Bildinterpretation","In gar keinen, das ist unwichtig"],c:0,e:"Reines Benennen dessen, was sichtbar ist, ohne Deutung. Das ist Schritt 1."},
+{m:"meth",t:"mc",q:"In welchen Teil gehört der Satz: „Der Farbauftrag ist lasierend, die Pinselstriche sind nicht zu erkennen.“?",o:["Bildanalyse","Bildbeschreibung","Bildinterpretation","Das ist eine persönliche Meinung"],c:0,e:"Hier geht es darum, WIE das Bild gemacht ist – also um die Gestaltungsmittel. Das ist Schritt 2."},
+{m:"meth",t:"mc",q:"In welchen Teil gehört der Satz: „Das Lächeln wirkt geheimnisvoll, weil die Mundwinkel im Schatten verschwimmen.“?",o:["Bildinterpretation","Bildbeschreibung","Bildanalyse","In die Überschrift"],c:0,e:"Eine Deutung der Wirkung – aber mit Beleg aus der Analyse. Genau so soll eine Interpretation aussehen."},
+{m:"meth",t:"tf",q:"Beschreibung, Analyse und Interpretation sollen klar voneinander getrennt bleiben.",c:true,e:"Richtig. Erst wenn beschrieben und analysiert ist, hat die Deutung eine sachliche Grundlage."},
+{m:"meth",t:"tf",q:"In der Bildbeschreibung darfst du schon sagen, was der Künstler ausdrücken wollte.",c:false,e:"Falsch. Absichten und Bedeutungen gehören in die Interpretation. In der Beschreibung steht nur, was wirklich zu sehen ist."},
+{m:"meth",t:"cl",q:"Vervollständige: Die Bildanalyse untersucht, wie ein Bild ______ wurde.",o:["gestaltet","verkauft","gerahmt","ausgestellt"],c:0,e:"Gestaltungsmittel sind Form, Farbe, Malweise, Raum und Komposition – die fünf Punkte auf deinem Blatt."},
+{m:"meth",t:"or",q:"In welcher Reihenfolge stehen die fünf Analysepunkte auf deinem Arbeitsblatt?",items:["Form","Farbe","Malweise","Raum","Komposition"],e:"Form, Farbe, Malweise, Raum, Komposition. Wenn du diese Reihenfolge im Kopf hast, vergisst du in der Prüfung keinen Punkt."},
+{m:"meth",t:"mc",q:"Welche Angaben gehören in den Einleitungssatz einer Bildanalyse?",o:["Künstler, Titel, Entstehungsjahr und Bildgattung","Nur der Titel","Der Preis und der Museumsstandort","Die Lieblingsfarbe des Künstlers"],c:0,e:"Zum Beispiel: Leonardo da Vinci, „Mona Lisa“, 1506 – ein Porträt. Auf deinem Blatt stehen diese Angaben neben dem Bild."},
+{m:"meth",t:"mc",q:"Warum reicht es nicht, nur zu schreiben „das Bild wirkt ruhig“?",o:["Weil die Begründung fehlt, woran im Bild man das sieht","Weil „ruhig“ kein Fachbegriff ist","Weil man über Wirkung gar nicht schreiben darf","Weil der Satz zu kurz ist"],c:0,e:"Wirkung ohne Beleg ist eine Behauptung. Mit Beleg wird sie zur Analyse: „ruhig, weil die Waagrechten im Hintergrund das Bild beruhigen“."},
+{m:"meth",t:"tf",q:"Fachbegriffe soll man in einer Bildanalyse kurz erklären.",c:true,e:"Richtig. Fachbegriff nennen und in einem Halbsatz erklären – das zeigt, dass du ihn wirklich verstanden hast."},
+
+/* ======== MODUL 2: BILDBESCHREIBUNG ======== */
+{m:"besch",t:"or",q:"In welcher Reihenfolge stehen die Punkte der Bildbeschreibung auf deinem Blatt?",items:["Wer wird dargestellt","Die äußere Erscheinung","Die Mimik","Die Gestik","Die Haltung","Besondere Attribute","Der Raum"],e:"Von außen nach innen: erst die Person, dann ihr Aussehen, dann Gesicht, Hände, Körper, dann die Gegenstände, zuletzt die Umgebung."},
+{m:"besch",t:"mc",q:"Was beschreibt die Mimik?",o:["Den Gesichtsausdruck – Augen, Mund, Stirn","Die Bewegung der Hände","Die Körperhaltung","Die Kleidung"],c:0,e:"Mimik kommt vom Gesicht: Blickrichtung, Mundwinkel, Augenbrauen, Falten."},
+{m:"besch",t:"mc",q:"Was beschreibt die Gestik?",o:["Die Haltung und Bewegung der Hände und Arme","Den Gesichtsausdruck","Die Farbe der Kleidung","Die Stellung der Füße"],c:0,e:"Auf deinem Mona-Lisa-Blatt steht dazu: „Hände über Kreuz“. Genau das ist eine Beschreibung der Gestik."},
+{m:"besch",t:"mc",q:"Was beschreibt die Haltung?",o:["Die Stellung des ganzen Körpers – sitzend, stehend, gedreht, aufrecht","Nur die Kopfhaltung","Die Stimmung der Person","Den Abstand zum Betrachter"],c:0,e:"Auf dem Blatt steht: „aufrecht sitzend, frontal leicht gedreht“. Das ist die Haltung."},
+{m:"besch",t:"mc",q:"Was sind „Attribute“ in einem Bild?",o:["Beigefügte Gegenstände oder Merkmale, die etwas über die Person aussagen","Die Maße des Bildes","Die verwendeten Farben","Die Unterschrift des Künstlers"],c:0,e:"Ein Schlüssel, ein Buch, eine Krone, ein auffälliges Lächeln – Dinge, die eine Figur kennzeichnen."},
+{m:"besch",t:"mc",q:"Welche Angaben gehören zur „äußeren Erscheinung“?",o:["Alter, Geschlecht, Haare, Haut, Kleidung","Die Gefühle der Person","Die Technik des Malers","Die Lichtquelle"],c:0,e:"Auf dem Blatt steht: „junge Frau, lange dunkle Haare, helle Haut“. Genau diese Art von Angaben."},
+{m:"besch",t:"mc",q:"Was ist beim Punkt „Raum“ in der Bildbeschreibung gemeint?",o:["Wo sich die Figur befindet und was im Hintergrund zu sehen ist","Wie groß das Bild ist","Ob das Bild in einem Museum hängt","Wie viel Platz zwischen den Farben liegt"],c:0,e:"Innenraum oder Landschaft, Balkon, Zimmer, Straße. Auf dem Blatt steht: „ein Balkon, phantastische Landschaft“."},
+{m:"besch",t:"tf",q:"„Die Frau schaut den Betrachter an und lächelt leicht“ ist eine Beschreibung der Mimik.",c:true,e:"Richtig. Blickrichtung und Mundwinkel sind Mimik."},
+{m:"besch",t:"tf",q:"„Sie ist wahrscheinlich reich, weil sie teure Kleidung trägt“ gehört in die Bildbeschreibung.",c:false,e:"Falsch. Die Kleidung beschreiben gehört zur Beschreibung, die Schlussfolgerung „wahrscheinlich reich“ ist bereits Deutung."},
+{m:"besch",t:"mc",q:"Welcher Satz ist eine saubere Beschreibung ohne Deutung?",o:["Die Hände liegen übereinander auf der Armlehne","Die Hände wirken entspannt und gelassen","Die Hände verraten ihre Zufriedenheit","Die Hände sind schön gemalt"],c:0,e:"Nur der erste Satz sagt, was tatsächlich zu sehen ist. Die anderen deuten oder bewerten."},
+{m:"besch",t:"mc",q:"Was beschreibt man bei einem Porträt zuerst?",o:["Wer dargestellt wird – zum Beispiel eine junge Frau in Halbfigur","Die Farben des Hintergrunds","Die Pinselstriche","Das Entstehungsjahr der Kopie"],c:0,e:"Erst die Hauptfigur, dann die Einzelheiten. So steht es auch als erste Frage auf deinem Blatt."},
+{m:"besch",t:"cl",q:"Vervollständige: Der Gesichtsausdruck heißt mit Fachbegriff ______.",o:["Mimik","Gestik","Haltung","Attribut"],c:0,e:"Mimik = Gesicht. Gestik = Hände. Haltung = ganzer Körper. Diese drei verwechselt man am leichtesten."},
+{m:"besch",t:"cl",q:"Vervollständige: Die Haltung und Bewegung der Hände heißt ______.",o:["Gestik","Mimik","Attribut","Proportion"],c:0,e:"Eine Eselsbrücke: Geste macht man mit der Hand."},
+{m:"besch",t:"mc",q:"Welcher Bildausschnitt zeigt eine Figur vom Kopf bis etwa zur Hüfte?",o:["Halbfigur","Ganzfigur","Kopfstück","Dreiviertelporträt"],c:0,e:"Halbfigur. Beim Kopfstück sieht man nur Kopf und Schultern, bei der Ganzfigur den ganzen Körper."},
+{m:"besch",t:"mc",q:"Was bedeutet „Dreiviertelansicht“ bei einem Porträt?",o:["Der Körper ist leicht zur Seite gedreht, das Gesicht nicht ganz frontal","Man sieht drei Viertel des Bildes","Das Bild ist zu drei Vierteln fertig","Die Person steht mit dem Rücken zum Betrachter"],c:0,e:"Zwischen Profil (Seitenansicht) und Frontalansicht. Auf deinem Blatt steht dazu „frontal leicht gedreht“."},
+{m:"besch",t:"tf",q:"In der Bildbeschreibung arbeitet man im Präsens, also in der Gegenwart.",c:true,e:"Richtig. „Die Frau sitzt“, nicht „die Frau saß“. Das Bild zeigt den Moment ja immer noch."},
+
+/* ======== MODUL 3: FORM & REALITAETSGRAD ======== */
+{m:"form",t:"or",q:"Ordne die Realitätsgrade von „am nächsten an der Wirklichkeit“ bis „am weitesten weg“.",items:["sehr naturgetreu","relativ naturgetreu","idealisiert","vereinfacht","abstrakt"],e:"Genau diese fünf Stufen stehen zum Ankreuzen auf deinem Blatt."},
+{m:"form",t:"mc",q:"Was heißt „naturgetreu“?",o:["Die Dinge sind so dargestellt, wie sie in der Wirklichkeit aussehen","Die Dinge sind schöner dargestellt als in Wirklichkeit","Es sind nur noch Formen und Farben zu sehen","Die Formen sind auf wenige Linien reduziert"],c:0,e:"Proportionen, Oberflächen und Details stimmen mit der Wirklichkeit überein."},
+{m:"form",t:"mc",q:"Was bedeutet „idealisiert“?",o:["Die Darstellung ist schöner und makelloser als die Wirklichkeit","Die Darstellung ist stark vereinfacht","Die Darstellung zeigt nur Farbflächen","Die Darstellung ist absichtlich hässlich"],c:0,e:"Falten, Makel und Unregelmäßigkeiten werden weggelassen. Auf deinem Blatt hast du dazu notiert: „fast zu perfekt“."},
+{m:"form",t:"mc",q:"Was bedeutet „abstrakt“?",o:["Es sind keine Gegenstände mehr erkennbar, nur noch Formen, Linien und Farben","Die Gegenstände sind nur leicht verändert","Das Bild ist schwarzweiß","Das Bild ist sehr klein"],c:0,e:"Abstrakt heißt: losgelöst vom Gegenstand. Zwischen naturgetreu und abstrakt liegt „vereinfacht“."},
+{m:"form",t:"mc",q:"Was bedeutet „vereinfacht“?",o:["Der Gegenstand ist erkennbar, aber auf wenige klare Formen reduziert","Der Gegenstand ist gar nicht mehr erkennbar","Der Gegenstand ist größer gemalt als in Wirklichkeit","Das Bild wurde schnell gemalt"],c:0,e:"Comic- und Pop-Art-Figuren sind typische Beispiele: klare Umrisse, wenige Details, Gesicht trotzdem klar erkennbar."},
+{m:"form",t:"mc",q:"Womit begründest du, dass ein Bild naturgetreu wirkt?",o:["Mit stimmigen Proportionen, Details und erkennbarer Stofflichkeit","Mit dem Alter des Bildes","Mit der Größe der Leinwand","Mit dem Ruf des Künstlers"],c:0,e:"Genau diese drei Belege: Proportionen, Details, Stofflichkeit. Dazu kommt die Plastizität."},
+{m:"form",t:"mc",q:"Was sind „Proportionen“?",o:["Die Größenverhältnisse der Teile zueinander, etwa Kopf zu Körper","Die Farben eines Bildes","Die Anzahl der Figuren","Der Abstand zum Betrachter"],c:0,e:"Wenn der Kopf zu groß für den Körper ist, stimmen die Proportionen nicht – das Bild wirkt weniger naturgetreu."},
+{m:"form",t:"mc",q:"Was bedeutet „Plastizität“?",o:["Ein Gegenstand wirkt körperhaft und räumlich, nicht flach","Ein Gegenstand besteht aus Kunststoff","Die Farben sind besonders kräftig","Die Linien sind besonders dünn"],c:0,e:"Plastizität entsteht vor allem durch Licht und Schatten. Du hast sie auf deinem Blatt als Begründung genannt."},
+{m:"form",t:"mc",q:"Wodurch entsteht Plastizität in einem gemalten Bild vor allem?",o:["Durch Licht und Schatten auf dem Körper","Durch kräftige schwarze Umrisslinien","Durch viele verschiedene Farben","Durch ein großes Format"],c:0,e:"Wo Licht auftrifft, wird es hell, abgewandt wird es dunkel. Dieses Modellieren lässt die Form räumlich erscheinen."},
+{m:"form",t:"mc",q:"Was bedeutet „Stofflichkeit“?",o:["Man erkennt am Bild, aus welchem Material etwas ist – Samt, Metall, Haut","Das Bild ist auf Stoff gemalt","Das Thema des Bildes","Die Dicke der Farbschicht"],c:0,e:"Glänzendes Metall, weicher Pelz, raue Mauer: Wenn man das Material zu erkennen glaubt, ist die Stofflichkeit gut wiedergegeben."},
+{m:"form",t:"mc",q:"Was ist die „Kontur“?",o:["Die Umrisslinie einer Form","Die Mitte eines Bildes","Die hellste Stelle","Der Farbauftrag"],c:0,e:"Harte, dunkle Konturen wirken flächig und grafisch. Weiche, verschwimmende Konturen wirken räumlich."},
+{m:"form",t:"tf",q:"Harte, deutlich gezogene Konturen lassen eine Figur flächiger wirken.",c:true,e:"Richtig. Scharfe Umrisse betonen die Fläche. Weiche Übergänge betonen den Körper."},
+{m:"form",t:"mc",q:"Welche Formqualität beschreibt man mit „weich und fließend“ im Gegensatz zu „scharf und kantig“?",o:["Die Art der Formen und ihrer Übergänge","Die Helligkeit der Farben","Die Größe des Bildes","Die Perspektive"],c:0,e:"Runde, fließende Formen wirken ruhig und organisch. Eckige, kantige Formen wirken hart und unruhig."},
+
+/* ======== MODUL 4: FARBE ======== */
+{m:"farbe",t:"or",q:"Dein Blatt teilt den Punkt Farbe in drei Unterpunkte. In welcher Reihenfolge?",items:["a) Die Farbkategorie","b) Die Farbpalette","c) Die Farbkontraste"],e:"Erst die Art der Farbe, dann der Gesamteindruck aller Farben, dann die Gegensätze darin."},
+{m:"farbe",t:"mc",q:"Was ist die Gegenstandsfarbe (Lokalfarbe)?",o:["Die eigentliche Farbe, die ein Gegenstand bei normalem Tageslicht hat","Die Farbe, die der Künstler am liebsten mag","Die Farbe des Hintergrunds","Die Farbe, die eine Stimmung ausdrückt"],c:0,e:"Eine Zitrone ist gelb, Gras ist grün. Das ist die Gegenstandsfarbe – unabhängig von Licht und Schatten."},
+{m:"farbe",t:"mc",q:"Was ist die Erscheinungsfarbe?",o:["Die Farbe, die ein Gegenstand gerade zeigt, weil Licht, Schatten oder Luft sie verändern","Die hellste Farbe im Bild","Die Farbe des Rahmens","Eine Farbe, die nur kurz sichtbar ist"],c:0,e:"Eine weiße Wand erscheint abends orange und im Schatten bläulich. Diese Farbe malt man, wenn man die Erscheinungsfarbe wiedergibt."},
+{m:"farbe",t:"mc",q:"Welche Kunstrichtung hat die Erscheinungsfarbe besonders in den Mittelpunkt gestellt?",o:["Der Impressionismus","Die Pop Art","Die Romanik","Der Kubismus"],c:0,e:"Die Impressionisten malten genau das, was das Auge im Moment sieht – denselben Heuhaufen morgens anders als abends."},
+{m:"farbe",t:"mc",q:"Was ist die Ausdrucksfarbe?",o:["Eine Farbe, die ein Gefühl oder eine Stimmung ausdrückt, unabhängig von der Wirklichkeit","Die Farbe, die am häufigsten vorkommt","Die Farbe des Gesichts","Eine besonders helle Farbe"],c:0,e:"Ein grünes Gesicht oder ein roter Himmel: Die Farbe stimmt nicht mit der Wirklichkeit überein, sie trägt das Gefühl."},
+{m:"farbe",t:"mc",q:"Was ist eine Symbolfarbe?",o:["Eine Farbe mit einer festen Bedeutung, auf die sich Menschen geeinigt haben","Eine Farbe, die man nicht mischen kann","Die Farbe der Unterschrift","Eine Farbe, die im Dunkeln leuchtet"],c:0,e:"Blau für den Mantel Marias, Rot für Liebe oder Gefahr, Weiß für Unschuld. Die Bedeutung ist verabredet, nicht natürlich."},
+{m:"farbe",t:"cl",q:"Vervollständige: Dass eine Zitrone gelb ist, beschreibt ihre ______.",o:["Gegenstandsfarbe","Erscheinungsfarbe","Ausdrucksfarbe","Symbolfarbe"],c:0,e:"Gegenstandsfarbe, auch Lokalfarbe oder Objektfarbe genannt."},
+{m:"farbe",t:"cl",q:"Vervollständige: Dass Schnee im Abendlicht rosa aussieht, beschreibt seine ______.",o:["Erscheinungsfarbe","Gegenstandsfarbe","Symbolfarbe","Komplementärfarbe"],c:0,e:"Die Gegenstandsfarbe von Schnee bleibt weiß. Was das Auge gerade sieht, ist die Erscheinungsfarbe."},
+{m:"farbe",t:"mc",q:"Was sind die Primärfarben?",o:["Rot, Gelb und Blau – sie lassen sich nicht aus anderen Farben mischen","Grün, Orange und Violett","Schwarz, Weiß und Grau","Rot, Grün und Braun"],c:0,e:"Aus den drei Grundfarben kann man alle anderen mischen, sie selbst aber aus keinen anderen."},
+{m:"farbe",t:"mc",q:"Wie entstehen die Sekundärfarben Orange, Grün und Violett?",o:["Durch das Mischen von jeweils zwei Primärfarben","Durch Zugabe von Weiß","Durch Zugabe von Schwarz","Sie sind selbst Grundfarben"],c:0,e:"Gelb und Rot ergeben Orange, Gelb und Blau ergeben Grün, Rot und Blau ergeben Violett."},
+{m:"farbe",t:"mc",q:"Was meint der Begriff „Farbton“?",o:["Die Zugehörigkeit zu einer Farbgruppe, also ob etwas ein Blauton oder ein Gelbton ist","Wie hell oder dunkel eine Farbe ist","Wie rein oder getrübt eine Farbe ist","Wie groß die Farbfläche ist"],c:0,e:"Farbton, Helligkeit und Qualität sind die drei Eigenschaften, mit denen man jede Farbe beschreiben kann."},
+{m:"farbe",t:"mc",q:"Welche Farbe gilt im Farbkreis als die hellste, welche als die dunkelste?",o:["Gelb ist die hellste, Violett die dunkelste","Weiß ist die hellste, Schwarz die dunkelste","Orange ist die hellste, Blau die dunkelste","Rot ist die hellste, Grün die dunkelste"],c:0,e:"Deshalb ist der Hell-Dunkel-Kontrast zwischen Gelb und Violett im Farbkreis am stärksten."},
+{m:"farbe",t:"mc",q:"Was bedeutet „getrübt“ bei einer Farbe?",o:["Sie leuchtet nicht mehr rein, weil Schwarz, Weiß oder die Komplementärfarbe beigemischt ist","Sie ist durchsichtig","Sie ist noch nicht trocken","Sie ist sehr dünn aufgetragen"],c:0,e:"Getrübte Farben wirken stumpf und ruhig. Auf deinem Mona-Lisa-Blatt steht genau das: unbunt, getrübt, matt."},
+{m:"farbe",t:"mc",q:"Was sind die unbunten Farben?",o:["Schwarz, Weiß und alle Grautöne","Braun und Beige","Alle gemischten Farben","Die Sekundärfarben"],c:0,e:"Unbunt heißt: ohne erkennbaren Farbton. Alles andere ist bunt."},
+{m:"farbe",t:"mc",q:"Was sind „Erdtöne“?",o:["Gedämpfte Braun-, Ocker-, Oliv- und Beigetöne, die natürlich wirken","Alle dunklen Farben","Grüntöne jeder Art","Farben, die mit Erde gemalt sind"],c:0,e:"Auf deinem Mona-Lisa-Blatt hast du notiert: Erdtöne, wirken natürlich. Das ist die Beschreibung der Farbpalette."},
+{m:"farbe",t:"mc",q:"Was beschreibt man mit dem Begriff „Farbpalette“?",o:["Welche Farben insgesamt im Bild vorkommen und wie sie zusammenwirken","Das Brett, auf dem der Maler mischt","Die Anzahl der Farbschichten","Die teuerste Farbe im Bild"],c:0,e:"Zum Beispiel: eine reduzierte Palette aus wenigen Erdtönen, oder eine kräftige Palette aus reinen Primärfarben."},
+{m:"farbe",t:"mc",q:"Welche Farben zählen zu den warmen Farben?",o:["Gelb, Orange und Rot","Blau, Grün und Violett","Schwarz und Grau","Weiß und Beige"],c:0,e:"Warme Farben kommen optisch nach vorne, kalte treten zurück. Das nutzt man auch für die Raumwirkung."},
+{m:"farbe",t:"mc",q:"Wobei entsteht der Hell-Dunkel-Kontrast?",o:["Beim Gegensatz zwischen hellen und dunklen Flächen","Beim Gegensatz zwischen warmen und kalten Farben","Beim Gegensatz großer und kleiner Flächen","Beim Gegensatz reiner und getrübter Farben"],c:0,e:"Auf deinem Blatt steht als Beispiel: Haare gegen Gesicht. Dunkles Haar neben heller Haut – ein klarer Hell-Dunkel-Kontrast."},
+{m:"farbe",t:"mc",q:"Wobei entsteht der Kalt-Warm-Kontrast?",o:["Beim Gegensatz warmer und kühler Farben, am stärksten zwischen Orangerot und Blaugrün","Zwischen Schwarz und Weiß","Zwischen großen und kleinen Flächen","Zwischen reinen Farben"],c:0,e:"Ein warmer Vordergrund vor einem kühlen Hintergrund schafft gleichzeitig Raumtiefe."},
+{m:"farbe",t:"mc",q:"Welche Farbpaare liegen sich im Farbkreis gegenüber und bilden den Komplementärkontrast?",o:["Gelb-Violett, Orange-Blau, Rot-Grün","Gelb-Orange, Rot-Violett, Blau-Grün","Schwarz-Weiß, Grau-Braun","Rot-Blau, Gelb-Grün, Orange-Violett"],c:0,e:"Nebeneinander steigern sie ihre Leuchtkraft gegenseitig. Mischt man sie, entstehen stumpfe Grau- und Brauntöne."},
+{m:"farbe",t:"mc",q:"Was ist der Farbe-an-sich-Kontrast?",o:["Der Gegensatz reiner, ungetrübter Farben nebeneinander","Der Gegensatz von Hell und Dunkel","Der Gegensatz großer und kleiner Flächen","Der Gegensatz zwischen Vorder- und Hintergrund"],c:0,e:"Am stärksten bei den drei Grundfarben Gelb, Rot und Blau nebeneinander. Typisch für Comic und Pop Art."},
+{m:"farbe",t:"mc",q:"Was ist der Qualitätskontrast?",o:["Der Gegensatz zwischen leuchtenden, gesättigten und stumpfen, getrübten Farben","Der Gegensatz zwischen teuren und billigen Farben","Der Gegensatz zwischen Hell und Dunkel","Der Gegensatz zwischen Primär- und Sekundärfarben"],c:0,e:"Eine leuchtend rote Blume vor einem grauen Hintergrund: derselbe Farbton, aber unterschiedliche Reinheit."},
+{m:"farbe",t:"mc",q:"Was beschreibt der Quantitätskontrast?",o:["Das Verhältnis der Flächengrößen zweier Farben zueinander","Die Anzahl der Farben im Bild","Die Menge der aufgetragenen Farbe","Den Preis der Farben"],c:0,e:"Leuchtende helle Farben brauchen kleinere Flächen als dunkle, sonst erdrücken sie das Bild. Ein kleiner roter Fleck wirkt gegen viel Grau sehr stark."},
+{m:"farbe",t:"tf",q:"Komplementärfarben steigern nebeneinander ihre Leuchtkraft.",c:true,e:"Richtig. Rot neben Grün wirkt leuchtender als Rot allein. Gemischt dagegen ergeben sie stumpfes Grau oder Braun."},
+{m:"farbe",t:"tf",q:"Eine Farbe lässt sich nur mit Schwarz trüben.",c:false,e:"Falsch. Trüben geht mit Schwarz, mit Weiß und mit der Komplementärfarbe."},
+{m:"farbe",t:"cl",q:"Vervollständige: Dunkles Haar neben heller Haut erzeugt einen ______-Kontrast.",o:["Hell-Dunkel","Kalt-Warm","Komplementär","Quantitäts"],c:0,e:"Genau dieses Beispiel steht auf deinem Mona-Lisa-Blatt."},
+
+/* ======== MODUL 5: MALWEISE ======== */
+{m:"mal",t:"mc",q:"Was beschreibt der Begriff „Farbauftrag“?",o:["Wie die Farbe auf den Malgrund aufgebracht ist – dünn, deckend oder dick","Welche Farben gewählt wurden","Wie lange der Künstler gebraucht hat","Wie groß das Bild ist"],c:0,e:"Auf deinem Blatt gibt es dafür genau drei Möglichkeiten zum Ankreuzen: lasierend, deckend, pastos."},
+{m:"mal",t:"mc",q:"Was bedeutet „lasierend“?",o:["Die Farbe ist dünn und durchscheinend aufgetragen, die Schicht darunter schimmert durch","Die Farbe ist dick aufgetragen und steht vom Bild ab","Die Farbe deckt den Untergrund vollständig","Die Farbe wurde mit dem Messer aufgetragen"],c:0,e:"Lasur kommt von durchscheinend. Viele dünne Schichten übereinander lassen die Farbe tief leuchten. Auf deinem Mona-Lisa-Blatt ist genau das angekreuzt."},
+{m:"mal",t:"mc",q:"Was bedeutet „deckend“?",o:["Die Farbe deckt den Untergrund vollständig ab, nichts schimmert durch","Die Farbe ist verdünnt","Die Farbe ist reliefartig dick","Die Farbe wurde aufgesprüht"],c:0,e:"Typisch für Plakate, Comics und Pop Art: klare, flächige Farbfelder ohne Tiefenwirkung."},
+{m:"mal",t:"mc",q:"Was bedeutet „pastos“?",o:["Die Farbe ist so dick aufgetragen, dass sie plastisch auf der Leinwand steht","Die Farbe ist stark verdünnt","Die Farbe ist mit Wasser gemischt","Die Farbe ist durchsichtig"],c:0,e:"Man sieht und spürt die Farbmasse, oft mit Spuren von Pinsel oder Spachtel. Van Goghs Bilder sind das bekannteste Beispiel."},
+{m:"mal",t:"mc",q:"Welcher Farbauftrag ist in Feld B dargestellt?",svg:'<svg viewBox="0 0 300 110" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="12" width="84" height="66" rx="8" fill="#c8a07a"/><rect x="8" y="12" width="84" height="66" rx="8" fill="#3f6f9c" opacity="0.38"/><text x="50" y="98" font-size="13" font-weight="700" fill="#575167" text-anchor="middle">A</text><rect x="108" y="12" width="84" height="66" rx="8" fill="#3f6f9c"/><text x="150" y="98" font-size="13" font-weight="700" fill="#575167" text-anchor="middle">B</text><rect x="208" y="12" width="84" height="66" rx="8" fill="#3f6f9c"/><path d="M216 30 q12 -10 22 0 q12 10 24 -2 q10 -8 22 2" stroke="#2b5679" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M216 48 q14 10 26 -2 q12 -10 22 2 q8 8 20 -2" stroke="#5f8fb8" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M216 64 q12 -8 24 2 q12 8 24 -4" stroke="#2b5679" stroke-width="6" fill="none" stroke-linecap="round"/><text x="250" y="98" font-size="13" font-weight="700" fill="#575167" text-anchor="middle">C</text></svg>',cap:"Drei Farbaufträge im Schema",o:["Deckend – die Farbe liegt glatt und vollständig auf","Lasierend – der Untergrund scheint durch","Pastos – die Farbe steht dick auf","Vermalen – die Ränder sind verwischt"],c:0,e:"A ist lasierend, man sieht den warmen Untergrund durchschimmern. B ist deckend, eine glatte volle Fläche. C ist pastos, die Farbmasse ist als Relief sichtbar."},
+{m:"mal",t:"mc",q:"Was ist der „Pinselstrich“ oder Duktus?",o:["Die sichtbare Handschrift des Malers: Richtung, Länge und Form der Striche","Die Marke des Pinsels","Die Reihenfolge der Farbschichten","Die Breite des Bildrands"],c:0,e:"Kurz und abgehackt, lang und schwungvoll, kreisend, gepunktet – der Duktus verrät viel über die Stimmung eines Bildes."},
+{m:"mal",t:"mc",q:"Was heißt es, wenn der Pinselstrich „nicht sichtbar“ ist?",o:["Die Übergänge sind glatt vermalt, die Oberfläche wirkt wie aus einem Guss","Der Künstler hat keinen Pinsel benutzt","Das Bild ist unfertig","Die Farbe ist zu dünn"],c:0,e:"Typisch für alte Meister wie Leonardo. Auf deinem Mona-Lisa-Blatt war genau diese Zeile noch leer – das ist die Antwort, die dort hingehört."},
+{m:"mal",t:"mc",q:"Was bedeutet „vermalen“?",o:["Zwei Farben werden auf dem Bild ineinander übergehend verstrichen, ohne harte Grenze","Ein Bild wird übermalt","Man vermalt sich und muss von vorn anfangen","Die Farbe wird mit Wasser verdünnt"],c:0,e:"Weiche Übergänge ohne sichtbare Kante. Leonardos Sfumato ist die feinste Form davon."},
+{m:"mal",t:"mc",q:"Was ist „Sfumato“?",o:["Weiche, rauchartig verschwimmende Übergänge ohne scharfe Konturen","Eine besonders dicke Farbschicht","Eine Technik mit dem Spachtel","Ein goldener Hintergrund"],c:0,e:"Sfumato kommt vom italienischen „fumo“ für Rauch. Leonardo hat damit das berühmte unbestimmte Lächeln erreicht."},
+{m:"mal",t:"mc",q:"Was ist „alla prima“?",o:["Das Bild wird in einem Zug nass in nass fertiggemalt, ohne Trocknungsphasen","Das Bild wird in vielen dünnen Schichten aufgebaut","Die erste Skizze eines Bildes","Ein Bild mit nur einer Farbe"],c:0,e:"Das Gegenstück zur lasierenden Schichtmalerei. Alla prima lässt den Pinselstrich sichtbar, die Lasurtechnik verbirgt ihn."},
+{m:"mal",t:"tf",q:"Lasierender Farbauftrag braucht viele Schichten und viel Zeit, weil jede Schicht trocknen muss.",c:true,e:"Richtig. Deshalb haben Bilder in Lasurtechnik oft Jahre gedauert – und wirken dafür besonders tief und leuchtend."},
+{m:"mal",t:"tf",q:"Ein sichtbarer, kräftiger Pinselstrich lässt ein Bild lebendiger und bewegter wirken.",c:true,e:"Richtig. Glatt vermalte Flächen wirken dagegen ruhig, kühl und beherrscht."},
+{m:"mal",t:"cl",q:"Vervollständige: Dick aufgetragene Farbe, die plastisch auf der Leinwand steht, heißt ______.",o:["pastos","lasierend","deckend","vermalt"],c:0,e:"Merke dir die drei Stufen von dünn nach dick: lasierend, deckend, pastos."},
+
+/* ======== MODUL 6: RAUM ======== */
+{m:"raum",t:"mc",q:"Was sind „räumliche Mittel“?",o:["Alle Tricks, mit denen ein Maler auf einer flachen Fläche Tiefe erzeugt","Die Maße des Bildes","Der Platz, den ein Bild an der Wand braucht","Die Abstände zwischen den Farben"],c:0,e:"Eine Leinwand ist flach. Räumliche Mittel täuschen dem Auge Tiefe vor."},
+{m:"raum",t:"mc",q:"Welches räumliche Mittel liegt vor, wenn ein Gegenstand einen anderen teilweise verdeckt?",svg:'<svg viewBox="0 0 280 120" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="24" width="110" height="78" rx="8" fill="#3f6f9c"/><rect x="92" y="42" width="110" height="60" rx="8" fill="#b5553a"/></svg>',cap:"Zwei Rechtecke",o:["Überschneidung","Luftperspektive","Verkürzung","Zentralperspektive"],c:0,e:"Was verdeckt, liegt vorne. Die Überschneidung ist das einfachste und stärkste räumliche Mittel überhaupt."},
+{m:"raum",t:"mc",q:"Welches räumliche Mittel wird hier genutzt?",svg:'<svg viewBox="0 0 280 120" xmlns="http://www.w3.org/2000/svg"><circle cx="48" cy="72" r="36" fill="#b5553a"/><circle cx="140" cy="72" r="23" fill="#b5553a" opacity="0.85"/><circle cx="212" cy="72" r="13" fill="#b5553a" opacity="0.7"/></svg>',cap:"Gleiche Form, drei Größen",o:["Größenunterschied – was kleiner ist, wirkt weiter entfernt","Überschneidung","Farbkontrast","Symmetrie"],c:0,e:"Gleichartige Dinge, die kleiner dargestellt sind, liest das Auge automatisch als weiter weg."},
+{m:"raum",t:"mc",q:"Was zeigt dieses Schema?",svg:'<svg viewBox="0 0 280 130" xmlns="http://www.w3.org/2000/svg"><line x1="10" y1="52" x2="270" y2="52" stroke="#c9c3d4" stroke-width="2" stroke-dasharray="5 5"/><text x="274" y="49" font-size="10" fill="#8b8599" text-anchor="end">Horizont</text><rect x="36" y="86" width="30" height="30" rx="4" fill="#b5553a"/><rect x="118" y="68" width="22" height="22" rx="3" fill="#3f6f9c"/><rect x="196" y="56" width="14" height="14" rx="2" fill="#4a7a52"/></svg>',cap:"Drei Formen auf einer Bildfläche",o:["Höhenlage im Bild – was weiter oben steht, wirkt weiter hinten","Zentralperspektive mit Fluchtpunkt","Luftperspektive","Verkürzung"],c:0,e:"Je näher ein Gegenstand am Horizont steht, desto weiter entfernt wirkt er. Zusammen mit dem Größenunterschied ist die Wirkung besonders stark."},
+{m:"raum",t:"mc",q:"Welches räumliche Mittel erkennst du hier?",svg:'<svg viewBox="0 0 280 130" xmlns="http://www.w3.org/2000/svg"><line x1="12" y1="122" x2="150" y2="58" stroke="#575167" stroke-width="2"/><line x1="268" y1="122" x2="150" y2="58" stroke="#575167" stroke-width="2"/><line x1="40" y1="122" x2="150" y2="58" stroke="#c9c3d4" stroke-width="1.5"/><line x1="240" y1="122" x2="150" y2="58" stroke="#c9c3d4" stroke-width="1.5"/><line x1="20" y1="58" x2="280" y2="58" stroke="#c9c3d4" stroke-width="1.5" stroke-dasharray="4 4"/><circle cx="150" cy="58" r="4" fill="#b5553a"/></svg>',cap:"Linien, die in einem Punkt zusammenlaufen",o:["Zentralperspektive – alle Fluchtlinien treffen sich in einem Fluchtpunkt","Luftperspektive","Überschneidung","Staffelung"],c:0,e:"Der Punkt auf der Horizontlinie heißt Fluchtpunkt. Bei der Zentralperspektive gibt es genau einen."},
+{m:"raum",t:"mc",q:"Was ist die Luftperspektive?",o:["Entfernte Dinge werden blasser, bläulicher und unschärfer dargestellt","Man schaut von oben auf die Szene","Der Himmel nimmt viel Platz ein","Die Figuren schweben"],c:0,e:"Die Luftschicht zwischen Auge und Berg schluckt Farbe und Schärfe. Deshalb sind ferne Berge bläulich-dunstig."},
+{m:"raum",t:"mc",q:"Was ist die Farbperspektive?",o:["Warme Farben kommen nach vorne, kalte Farben treten zurück","Jede Farbe hat eine eigene Perspektive","Die Farben werden nach hinten kräftiger","Alle Farben werden zum Rand hin dunkler"],c:0,e:"Rot und Orange drängen zum Betrachter, Blau und Blaugrün weichen zurück. Deshalb sind ferne Landschaften oft bläulich."},
+{m:"raum",t:"mc",q:"Was bedeutet „Staffelung“?",o:["Gegenstände sind in Schichten hintereinander angeordnet: Vordergrund, Mittelgrund, Hintergrund","Alle Figuren sind gleich groß","Die Farben werden nach oben heller","Das Bild ist in gleiche Felder geteilt"],c:0,e:"Jede Schicht bringt eine neue Tiefenstufe. Zusammen mit Überschneidung wirkt das besonders räumlich."},
+{m:"raum",t:"mc",q:"Was ist eine „Verkürzung“?",o:["Ein Gegenstand, der in die Tiefe zeigt, wird kürzer dargestellt, als er ist","Das Bild wird beschnitten","Eine Figur wird kleiner gemalt","Die Malzeit wird verkürzt"],c:0,e:"Ein nach vorne gestreckter Arm ist auf dem Bild viel kürzer als in Wirklichkeit. Das Auge liest diese Verkürzung als Tiefe."},
+{m:"raum",t:"mc",q:"Was ist der Unterschied zwischen Schlagschatten und Körperschatten?",o:["Der Schlagschatten fällt auf den Boden daneben, der Körperschatten liegt auf der abgewandten Seite des Gegenstands","Es ist dasselbe","Der Körperschatten ist immer schwarz","Der Schlagschatten entsteht nur bei Sonne"],c:0,e:"Der Körperschatten modelliert die Form, der Schlagschatten stellt den Gegenstand in den Raum."},
+{m:"raum",t:"mc",q:"Was bewirkt der Schlagschatten für die Raumwirkung?",o:["Er verankert den Gegenstand auf dem Boden und zeigt, wo er steht","Er macht das Bild dunkler","Er zeigt die Tageszeit","Er trennt Vorder- und Hintergrund farblich"],c:0,e:"Ohne Schlagschatten scheinen Dinge zu schweben. Mit Schlagschatten stehen sie."},
+{m:"raum",t:"mc",q:"Was ist die Bedeutungsperspektive?",o:["Wichtige Figuren werden größer dargestellt, unabhängig von ihrer Entfernung","Die Perspektive wird nach der Bedeutung des Käufers gewählt","Jeder Betrachter sieht etwas anderes","Der Hintergrund ist bedeutungslos"],c:0,e:"Typisch für mittelalterliche Bilder: Christus oder der Stifter ist riesig, die anderen sind klein. Mit echter Raumtiefe hat das nichts zu tun."},
+{m:"raum",t:"tf",q:"Was ein anderes Objekt überschneidet, liegt im Bild weiter vorne.",c:true,e:"Richtig. Das ist die zuverlässigste Leseregel für Raumtiefe."},
+{m:"raum",t:"tf",q:"Kräftige, scharf gezeichnete Details im Hintergrund verstärken die Raumwirkung.",c:false,e:"Falsch. Sie zerstören sie. Nach hinten gehören weichere Konturen und blassere Farben – sonst kippt das Bild in die Fläche."},
+{m:"raum",t:"cl",q:"Vervollständige: Dass ferne Berge blass und bläulich wirken, nennt man ______.",o:["Luftperspektive","Bedeutungsperspektive","Zentralperspektive","Verkürzung"],c:0,e:"Leonardo hat die Luftperspektive im Hintergrund der Mona Lisa meisterhaft eingesetzt."},
+{m:"raum",t:"or",q:"Ordne die drei Raumschichten von vorne nach hinten.",items:["Vordergrund","Mittelgrund","Hintergrund"],e:"Diese Einteilung hilft dir beim Beschreiben: Was liegt vorne, was dahinter, was ganz hinten?"},
+
+/* ======== MODUL 7: KOMPOSITION ======== */
+{m:"komp",t:"mc",q:"Was beschreibt man mit der „Komposition“?",o:["Wie die Bildteile auf der Fläche angeordnet und aufeinander bezogen sind","Welche Farben verwendet wurden","Wie dick die Farbe aufgetragen ist","Wann das Bild entstanden ist"],c:0,e:"Komposition heißt Zusammenstellung: Wo steht was, welche Linien verbinden die Teile, wohin wandert der Blick?"},
+{m:"komp",t:"mc",q:"Welche Kompositionsform zeigt dieses Schema?",svg:'<svg viewBox="0 0 280 140" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="12" width="240" height="116" rx="6" fill="none" stroke="#dcd7e4" stroke-width="2"/><path d="M60 118 L140 34 L220 118 Z" fill="#b5553a" opacity="0.18" stroke="#b5553a" stroke-width="2.5"/></svg>',cap:"Aufbau des Hauptmotivs",o:["Dreieckskomposition","Diagonalkomposition","Symmetrische Komposition","Kreiskomposition"],c:0,e:"Die Dreiecks- oder Pyramidenkomposition ist breit unten und schmal oben. Sie wirkt ruhig, stabil und geschlossen – deshalb hat Leonardo sie für die Mona Lisa gewählt."},
+{m:"komp",t:"mc",q:"Welche Kompositionsform zeigt dieses Schema?",svg:'<svg viewBox="0 0 280 140" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="12" width="240" height="116" rx="6" fill="none" stroke="#dcd7e4" stroke-width="2"/><line x1="34" y1="118" x2="246" y2="24" stroke="#b5553a" stroke-width="4" stroke-linecap="round"/><line x1="34" y1="24" x2="150" y2="76" stroke="#3f6f9c" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/></svg>',cap:"Hauptrichtung im Bild",o:["Diagonalkomposition","Dreieckskomposition","Waagrechte Komposition","Zentralkomposition"],c:0,e:"Diagonalen wirken dynamisch, unruhig und bewegt – das genaue Gegenteil von Waagrechten."},
+{m:"komp",t:"mc",q:"Welche Wirkung haben waagrechte Linien in einem Bild?",o:["Sie wirken ruhig, weit und beruhigend","Sie wirken unruhig und bewegt","Sie wirken bedrohlich","Sie wirken schnell"],c:0,e:"Der Horizont einer Landschaft ist das beste Beispiel. Senkrechte wirken dagegen aufrichtend und erhaben, Diagonalen bewegt."},
+{m:"komp",t:"mc",q:"Welche Wirkung haben senkrechte Linien?",o:["Sie wirken aufrecht, würdevoll und erhaben","Sie wirken bewegt und unruhig","Sie wirken schwer und drückend","Sie wirken zufällig"],c:0,e:"Säulen, Türme, stehende Figuren – Senkrechte richten das Bild auf."},
+{m:"komp",t:"mc",q:"Was ist die „Mittelachse“ eines Bildes?",o:["Die gedachte senkrechte Linie in der Bildmitte","Der Rahmen","Die Horizontlinie","Die Diagonale von Ecke zu Ecke"],c:0,e:"Steht das Hauptmotiv auf der Mittelachse, wirkt das Bild ruhig und geordnet – manchmal auch streng."},
+{m:"komp",t:"mc",q:"Was bedeutet „symmetrisch“ bei einer Komposition?",o:["Die beiden Bildhälften entsprechen sich spiegelbildlich","Alle Farben sind gleich stark","Das Bild ist quadratisch","Die Figuren schauen in dieselbe Richtung"],c:0,e:"Symmetrie wirkt feierlich, ruhig und geordnet. Asymmetrie wirkt lebendig und spannungsreich."},
+{m:"komp",t:"mc",q:"Was ist mit „Blickführung“ gemeint?",o:["Wie das Bild den Blick des Betrachters lenkt – über Linien, Helligkeit oder Blickrichtungen der Figuren","Wohin die dargestellte Person schaut","Wie weit man vom Bild entfernt stehen soll","Die Richtung des Lichteinfalls"],c:0,e:"Der Blick bleibt zuerst am hellsten oder kontrastreichsten Punkt hängen und wandert dann an den Linien entlang."},
+{m:"komp",t:"mc",q:"Was ist das „Bildzentrum“?",o:["Die Stelle, auf die das Bild den Blick lenkt – sie muss nicht in der Mitte liegen","Immer der exakte Mittelpunkt des Bildes","Der dunkelste Punkt","Die Unterschrift des Künstlers"],c:0,e:"Man unterscheidet geometrische Mitte und inhaltliches Zentrum. Oft fallen sie auseinander – genau das macht ein Bild spannend."},
+{m:"komp",t:"mc",q:"Was bedeutet „Hochformat“?",o:["Das Bild ist höher als breit","Das Bild ist breiter als hoch","Das Bild ist quadratisch","Das Bild hängt besonders hoch"],c:0,e:"Hochformat betont Figuren und Höhe, Querformat betont Landschaft und Weite. Das Quadrat wirkt ruhend."},
+{m:"komp",t:"mc",q:"Welches Format wählt man typischerweise für ein Porträt?",o:["Hochformat","Querformat","Immer quadratisch","Das Format spielt keine Rolle"],c:0,e:"Der Mensch steht aufrecht, das Hochformat folgt dieser Richtung. Die Mona Lisa ist ein Hochformat."},
+{m:"komp",t:"mc",q:"Was ist der Goldene Schnitt – grob gesagt?",o:["Ein Teilungsverhältnis von etwa 2 zu 3, das als besonders harmonisch empfunden wird","Eine goldene Farbe im Bild","Ein Rahmen aus Blattgold","Die Diagonale durch das Bild"],c:0,e:"Liegt das Hauptmotiv ungefähr auf einer Drittellinie statt exakt in der Mitte, wirkt das Bild lebendiger."},
+{m:"komp",t:"mc",q:"Was bedeutet es, wenn Motive am Bildrand angeschnitten sind?",o:["Das Bild wirkt wie ein Ausschnitt aus einer größeren Szene","Der Maler hat sich verrechnet","Das Bild ist beschädigt","Es handelt sich um ein Fragment"],c:0,e:"Angeschnittene Motive holen den Betrachter nah heran. Comic und Pop Art arbeiten ständig damit."},
+{m:"komp",t:"mc",q:"Was beschreibt der „Rhythmus“ einer Komposition?",o:["Ob sich Formen wiederholen, ballen oder verstreuen","Die Musik zum Bild","Die Geschwindigkeit des Malens","Die Abfolge der Farbschichten"],c:0,e:"Gleichmäßige Wiederholung wirkt ruhig, Ballungen erzeugen Schwerpunkte, Streuung wirkt zufällig."},
+{m:"komp",t:"tf",q:"Eine Dreieckskomposition wirkt stabil und ruhig.",c:true,e:"Richtig. Breite Basis, schmale Spitze – wie ein Berg. Deshalb nutzt man sie für würdevolle, ruhige Darstellungen."},
+{m:"komp",t:"cl",q:"Vervollständige: Linien, die schräg durchs Bild laufen, wirken ______.",o:["dynamisch und bewegt","ruhig und ausgeglichen","feierlich und streng","schwer und träge"],c:0,e:"Waagrecht = Ruhe, senkrecht = Würde, diagonal = Bewegung. Diese drei Merksätze reichen für fast jede Prüfungsfrage."},
+
+/* ======== MODUL 8: DIE ZWEI BILDER ======== */
+{m:"bild",ctx:"Leonardo da Vinci, Mona Lisa, 1506",t:"mc",q:"Welche Bildgattung liegt vor?",o:["Ein Porträt","Ein Stillleben","Eine Landschaft","Ein Historienbild"],c:0,e:"Eine einzelne Person ist dargestellt, die Landschaft ist nur Hintergrund. Also ein Porträt, genauer ein Halbfigurenporträt."},
+{m:"bild",ctx:"Leonardo da Vinci, Mona Lisa, 1506",t:"mc",q:"Wie ist die Haltung der Figur zu beschreiben?",o:["Aufrecht sitzend, der Oberkörper leicht zur Seite gedreht, der Kopf zum Betrachter gewendet","Stehend und frontal","Liegend","Von hinten gesehen"],c:0,e:"Genau das hast du auf deinem Blatt notiert: aufrecht sitzend, frontal leicht gedreht. Diese Dreiviertelansicht war damals neu."},
+{m:"bild",ctx:"Leonardo da Vinci, Mona Lisa, 1506",t:"mc",q:"Wie lässt sich die Gestik beschreiben?",o:["Die Hände liegen ruhig übereinander auf der Armlehne","Die Hände sind zum Gebet gefaltet","Eine Hand zeigt nach oben","Die Hände sind nicht zu sehen"],c:0,e:"„Hände über Kreuz“ steht auf deinem Blatt. Die ruhig liegenden Hände bilden zugleich die Basis der Dreieckskomposition."},
+{m:"bild",ctx:"Leonardo da Vinci, Mona Lisa, 1506",t:"mc",q:"Warum ist „relativ naturgetreu“ die bessere Antwort als „sehr naturgetreu“?",o:["Weil die Figur zwar stimmige Proportionen und Plastizität zeigt, aber idealisiert und fast zu makellos wirkt und der Hintergrund eine Phantasielandschaft ist","Weil das Bild unscharf ist","Weil die Hände zu klein sind","Weil die Farben falsch sind"],c:0,e:"Genau diese vier Begründungen stehen auf deinem Blatt: Proportionen, Plastizität, fast zu perfekt, Phantasielandschaft."},
+{m:"bild",ctx:"Leonardo da Vinci, Mona Lisa, 1506",t:"mc",q:"Wie lässt sich die Farbpalette beschreiben?",o:["Gedämpfte Erdtöne, getrübt und matt, dadurch natürlich wirkend","Reine, leuchtende Primärfarben","Nur Schwarz und Weiß","Kräftiges Pink und Türkis"],c:0,e:"Erdtöne, unbunt, getrübt, matt – das hast du auf dem Blatt richtig erfasst."},
+{m:"bild",ctx:"Leonardo da Vinci, Mona Lisa, 1506",t:"mc",q:"Welcher Farbkontrast fällt zuerst auf?",o:["Der Hell-Dunkel-Kontrast zwischen dunklem Haar, dunklem Gewand und hellem Gesicht","Der Komplementärkontrast Rot-Grün","Der Farbe-an-sich-Kontrast","Der Quantitätskontrast"],c:0,e:"Durch diesen Kontrast tritt das helle Gesicht aus dem Dunkel hervor – der Blick landet sofort dort."},
+{m:"bild",ctx:"Leonardo da Vinci, Mona Lisa, 1506",t:"mc",q:"Wie ist der Farbauftrag?",o:["Lasierend, in vielen dünnen durchscheinenden Schichten","Pastos und dick","Deckend und flächig","Mit dem Spachtel aufgetragen"],c:0,e:"Deshalb leuchtet die Haut von innen heraus. Lasierend hast du auf dem Blatt angekreuzt – das ist richtig."},
+{m:"bild",ctx:"Leonardo da Vinci, Mona Lisa, 1506",t:"mc",q:"Wie ist der Pinselstrich zu beschreiben? (Diese Zeile war auf deinem Blatt noch leer.)",o:["Nicht sichtbar – alle Übergänge sind glatt vermalt, die Oberfläche wirkt wie aus einem Guss","Kurz, kräftig und in alle Richtungen","Gepunktet","Mit dem Lineal gezogen"],c:0,e:"Leonardo verwischt die Übergänge so fein, dass kein einzelner Strich erkennbar bleibt. Diese Technik heißt Sfumato."},
+{m:"bild",ctx:"Leonardo da Vinci, Mona Lisa, 1506",t:"mc",q:"Welche räumlichen Mittel setzt Leonardo ein? (Auch diese Zeile war leer.)",o:["Luftperspektive im Hintergrund, Staffelung in Vorder-, Mittel- und Hintergrund, Überschneidung durch die Brüstung sowie Licht und Schatten für die Plastizität","Nur die Zentralperspektive","Gar keine, das Bild ist flach","Nur die Bedeutungsperspektive"],c:0,e:"Die fernen Berge werden blass und bläulich – das ist Luftperspektive. Die Figur überschneidet die Landschaft und steht dadurch klar davor."},
+{m:"bild",ctx:"Leonardo da Vinci, Mona Lisa, 1506",t:"mc",q:"Wie ist die Komposition aufgebaut? (Die letzte leere Zeile auf deinem Blatt.)",o:["Als ruhiges Dreieck im Hochformat: breite Basis aus den Händen, Spitze im Kopf","Als unruhige Diagonale","Als liegende Waagrechte","Als Kreis um die Bildmitte"],c:0,e:"Die Dreieckskomposition gibt dem Bild seine Ruhe und Geschlossenheit. Der Kopf sitzt an der Spitze – dorthin wandert der Blick."},
+{m:"bild",ctx:"Leonardo da Vinci, Mona Lisa, 1506",t:"mc",q:"Welche Interpretation lässt sich aus der Analyse ableiten?",o:["Die ruhige Dreiecksform, die gedämpften Farben und das verschwimmende Lächeln lassen die Frau würdevoll und zugleich unergründlich wirken","Die Frau ist offensichtlich traurig","Das Bild zeigt eine Kriegsszene","Der Maler wollte Werbung machen"],c:0,e:"So baut man eine Interpretation: nicht behaupten, sondern aus den analysierten Mitteln ableiten."},
+{m:"bild",ctx:"Leonardo da Vinci, Mona Lisa, 1506",t:"tf",q:"Der Hintergrund zeigt eine real existierende Landschaft.",c:false,e:"Falsch. Es ist eine erfundene, phantastische Landschaft mit Felsen, Wegen und Wasser – du hast das auf deinem Blatt selbst so notiert."},
+{m:"bild",ctx:"Roy Lichtenstein, M-Maybe, 1964",t:"mc",q:"Zu welcher Kunstrichtung gehört dieses Bild?",o:["Pop Art","Impressionismus","Romantik","Barock"],c:0,e:"Pop Art entstand in den 1950er und 60er Jahren und nahm ihre Motive aus Werbung, Comic und Alltagsware."},
+{m:"bild",ctx:"Roy Lichtenstein, M-Maybe, 1964",t:"mc",q:"Woher stammt die Bildvorlage?",o:["Aus einem Comicheft – ein Einzelbild wurde stark vergrößert übernommen","Aus einem Familienfoto","Aus einem alten Gemälde","Aus einer Zeitungsmeldung"],c:0,e:"Lichtenstein übernahm Motive aus Liebes- und Kriegscomics und vergrößerte sie auf Leinwandformat."},
+{m:"bild",ctx:"Roy Lichtenstein, M-Maybe, 1964",t:"mc",q:"Was sind die regelmäßigen Punkte auf den Flächen?",o:["Nachgeahmte Rasterpunkte des Comicdrucks, die Lichtenstein von Hand auf die Leinwand bringt","Zufällige Farbspritzer","Beschädigungen der Leinwand","Eine Technik des Impressionismus"],c:0,e:"Im billigen Comicdruck entstehen Zwischentöne durch Punktraster. Lichtenstein malt dieses technische Raster absichtlich nach."},
+{m:"bild",ctx:"Roy Lichtenstein, M-Maybe, 1964",t:"mc",q:"Wie ist der Realitätsgrad einzuordnen?",o:["Vereinfacht – die Figur ist klar erkennbar, aber auf wenige Formen, Umrisse und Flächen reduziert","Sehr naturgetreu","Vollständig abstrakt","Idealisiert wie in der Renaissance"],c:0,e:"Keine Hauttöne, keine Modellierung, keine Stofflichkeit – nur Kontur und Fläche. Das ist der Comicstil."},
+{m:"bild",ctx:"Roy Lichtenstein, M-Maybe, 1964",t:"mc",q:"Wie ist der Farbauftrag?",o:["Deckend und flächig, ohne sichtbaren Pinselstrich","Lasierend in vielen Schichten","Pastos und reliefartig","Mit dem Finger verwischt"],c:0,e:"Das Bild soll wie gedruckt aussehen, nicht wie gemalt. Deshalb keine Spur von Handschrift."},
+{m:"bild",ctx:"Roy Lichtenstein, M-Maybe, 1964",t:"mc",q:"Welche Farbpalette wird verwendet?",o:["Wenige reine Farben, vor allem Gelb, Rot und Blau neben Schwarz und Weiß","Gedämpfte Erdtöne","Nur Grautöne","Pastellfarben"],c:0,e:"Reine Primärfarben nebeneinander ergeben einen starken Farbe-an-sich-Kontrast. Das Bild wirkt dadurch laut und plakativ."},
+{m:"bild",ctx:"Roy Lichtenstein, M-Maybe, 1964",t:"mc",q:"Welche Rolle spielen die schwarzen Linien?",o:["Sie sind harte Konturen, die jede Form einfassen und das Bild flächig wirken lassen","Sie zeigen Schatten an","Sie sind nachträglich entstanden","Sie markieren die Bildmitte"],c:0,e:"Harte Konturen betonen die Fläche. Deshalb entsteht trotz Überschneidungen kaum Raumtiefe."},
+{m:"bild",ctx:"Roy Lichtenstein, M-Maybe, 1964",t:"mc",q:"Was ist an diesem Bild ein besonderes Attribut?",o:["Der eingeblendete Text im Bild, der die Gedanken der Frau wiedergibt","Ein Schlüssel in ihrer Hand","Eine Krone","Ein Hund zu ihren Füßen"],c:0,e:"Text als Bildbestandteil kennt man aus dem Comic. Er erzählt eine Geschichte, die das Bild allein nicht zeigen könnte."},
+{m:"bild",ctx:"Roy Lichtenstein, M-Maybe, 1964",t:"mc",q:"Wie wirkt die Mimik der Figur?",o:["Angespannt und wartend – der Blick geht an uns vorbei ins Leere, die Hand ist zum Kopf geführt","Fröhlich lachend","Schlafend","Wütend"],c:0,e:"Die Figur schaut nicht den Betrachter an, sondern nach oben weg. Das wirkt grüblerisch und sorgenvoll."},
+{m:"bild",ctx:"Roy Lichtenstein, M-Maybe, 1964",t:"mc",q:"Wie ist die Raumwirkung zu beurteilen?",o:["Sehr flach – es gibt Überschneidungen, aber keine Luftperspektive, keine Modellierung und kaum Tiefe","Sehr tief durch Zentralperspektive","Tief durch Luftperspektive","Nicht beurteilbar"],c:0,e:"Hinter der Figur stehen flächige Hochhausformen, kein durchgebildeter Raum. Die Flächigkeit ist Absicht."},
+{m:"bild",ctx:"Roy Lichtenstein, M-Maybe, 1964",t:"mc",q:"Was lässt sich als Interpretation ableiten?",o:["Das Bild zeigt ein Klischee aus der Massenkultur: die schöne Frau, die auf einen Mann wartet – durch die Vergrößerung ins Museum gehoben und dadurch hinterfragt","Es ist ein echtes Porträt einer Bekannten des Künstlers","Es ist ein religiöses Bild","Es warnt vor dem Fernsehen"],c:0,e:"Pop Art nimmt die Bildsprache der Massenmedien ernst und stellt sie zugleich aus. Durch das Format wird das Alltagsbild zum Kunstwerk."},
+{m:"bild",t:"mc",q:"Was ist der größte Unterschied im Farbauftrag der beiden Bilder?",o:["Mona Lisa ist lasierend und weich vermalt, M-Maybe ist deckend und flächig","Beide sind pastos","Mona Lisa ist deckend, M-Maybe lasierend","Beide verwenden dieselbe Technik"],c:0,e:"Daran kannst du beide Begriffe am besten merken: Lasur lässt durchscheinen, Deckfarbe verschließt."},
+{m:"bild",t:"mc",q:"Welcher Unterschied besteht in der Raumwirkung?",o:["Die Mona Lisa erzeugt mit Luftperspektive und Staffelung große Tiefe, M-Maybe bleibt bewusst flächig","Beide sind gleich räumlich","M-Maybe ist räumlicher","Keines der beiden hat Raumwirkung"],c:0,e:"Das eine Bild will die Welt zeigen, das andere die Fläche des Drucks."},
+{m:"bild",t:"tf",q:"Beide Bilder zeigen eine einzelne weibliche Figur in Halbfigur.",c:true,e:"Richtig. Trotz 450 Jahren Abstand ist die Bildgattung dieselbe – nur die Mittel sind völlig verschieden."},
+];
+
+/* ---------------------------------------------------------
+   SPICKZETTEL
+   --------------------------------------------------------- */
+var SHEET = [
+{t:"🧭 Die drei Schritte", b:"<u>I. Bildbeschreibung</u>Was ist zu sehen? Person, äußere Erscheinung, Mimik, Gestik, Haltung, Attribute, Raum. Im Präsens, ohne Deutung.<u>II. Bildanalyse</u>Wie ist es gemacht? Form, Farbe, Malweise, Raum, Komposition.<u>III. Bildinterpretation</u>Was bedeutet es? Jede Deutung mit einem Beleg aus Beschreibung oder Analyse."},
+{t:"👁️ Beschreibung", b:"<u>Mimik</u>Gesichtsausdruck: Augen, Mund, Stirn.<u>Gestik</u>Hände und Arme.<u>Haltung</u>Ganzer Körper: sitzend, stehend, gedreht.<u>Attribute</u>Beigefügte Gegenstände, die etwas über die Figur sagen.<u>Ausschnitt</u>Kopfstück, Halbfigur, Ganzfigur. Ansicht: frontal, Dreiviertel, Profil."},
+{t:"🖼️ Form", b:"<u>Realitätsgrad</u>sehr naturgetreu › relativ naturgetreu › idealisiert › vereinfacht › abstrakt<u>Belege dafür</u>Proportionen (Größenverhältnisse), Plastizität (körperhafte Wirkung durch Licht und Schatten), Stofflichkeit (Material erkennbar), Details.<u>Kontur</u>Umrisslinie. Hart = flächig, weich = räumlich."},
+{t:"🎨 Farbe", b:"<u>a) Farbkategorie</u>Gegenstandsfarbe (Lokalfarbe): echte Farbe bei Tageslicht. Erscheinungsfarbe: wie sie gerade durch Licht und Luft aussieht. Ausdrucksfarbe: trägt ein Gefühl. Symbolfarbe: verabredete Bedeutung.<u>b) Farbpalette</u>Welche Farben insgesamt? Erdtöne, reduziert, bunt/unbunt, getrübt, leuchtend, matt, warm/kalt.<u>c) Farbkontraste</u>Hell-Dunkel · Kalt-Warm · Komplementär (Gelb-Violett, Orange-Blau, Rot-Grün) · Farbe-an-sich (reine Farben) · Qualität (rein gegen getrübt) · Quantität (Flächengrößen)."},
+{t:"🖌️ Malweise", b:"<u>Farbauftrag</u>lasierend = dünn, durchscheinend, Untergrund schimmert durch. deckend = voll deckend, flächig. pastos = dick, plastisch.<u>Pinselstrich (Duktus)</u>sichtbar oder vermalt, kurz oder lang, ruhig oder bewegt, Richtung.<u>Techniken</u>Sfumato = rauchartig weiche Übergänge. Alla prima = in einem Zug nass in nass."},
+{t:"📐 Raum", b:"<u>Räumliche Mittel</u>Überschneidung (was verdeckt, ist vorne) · Größenunterschied · Höhenlage im Bild (höher = ferner) · Staffelung in Vorder-, Mittel-, Hintergrund · Luftperspektive (ferne Dinge blass, bläulich, unscharf) · Farbperspektive (warm vorne, kalt hinten) · Zentralperspektive mit Fluchtpunkt · Verkürzung · Licht und Schatten.<u>Schatten</u>Körperschatten liegt auf dem Gegenstand, Schlagschatten fällt daneben."},
+{t:"🧩 Komposition", b:"<u>Formate</u>Hochformat (Figur, Höhe), Querformat (Landschaft, Weite), Quadrat (ruhend).<u>Aufbau</u>Dreieck/Pyramide = stabil, ruhig. Diagonale = bewegt. Waagrechte = ruhig, weit. Senkrechte = würdevoll. Symmetrie = feierlich, geordnet.<u>Weiteres</u>Mittelachse, Goldener Schnitt (etwa Drittellinie), Blickführung, Bildzentrum, Rhythmus, angeschnittene Motive."}
+];
+
+/* ---------------------------------------------------------
+   ZUSTAND
+   --------------------------------------------------------- */
+var KEY = "bildblick";
+var ST  = {xp:0, days:0, last:"", done:{}};
+try{
+  var raw = localStorage.getItem(KEY);
+  if(raw){ var p = JSON.parse(raw); if(p && typeof p==="object"){ ST=p; } }
+  if(!ST.done){ ST.done={}; }
+}catch(e){}
+
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} }
+
+var S = {mod:"", i:0, right:0, list:[], locked:false, orderPos:0};
+
+function go(id){
+  var all = document.getElementsByClassName("screen");
+  for(var i=0;i<all.length;i++){ all[i].className="screen"; }
+  document.getElementById(id).className="screen on";
+  window.scrollTo(0,0);
+  if(id==="sMods" || id==="sStart"){ paint(); }
+}
+
+function shuffle(a){
+  for(var i=a.length-1;i>0;i--){
+    var j = Math.floor(Math.random()*(i+1));
+    var t = a[i]; a[i]=a[j]; a[j]=t;
+  }
+  return a;
+}
+
+function touchDay(){
+  var t = new Date();
+  var key = t.getFullYear()+"-"+(t.getMonth()+1)+"-"+t.getDate();
+  if(ST.last !== key){ ST.last = key; ST.days = (ST.days||0)+1; save(); }
+}
+
+function paint(){
+  document.getElementById("xpOut").textContent  = ST.xp||0;
+  document.getElementById("dayOut").textContent = ST.days||0;
+  document.getElementById("qTotal").textContent = Q.length;
+
+  var n=0;
+  for(var i=0;i<MODS.length;i++){ if(ST.done[MODS[i].id]){ n++; } }
+  document.getElementById("modOut").textContent = n+"/"+MODS.length;
+
+  var h="";
+  for(var k=0;k<MODS.length;k++){
+    var m=MODS[k];
+    var cnt=0;
+    for(var q=0;q<Q.length;q++){ if(Q[q].m===m.id){ cnt++; } }
+    var done = ST.done[m.id];
+    h += '<button class="mod" onclick="start(&#39;'+m.id+'&#39;)">'
+       +   '<span class="ic">'+m.ic+'</span>'
+       +   '<span class="tx"><b>'+m.name+'</b><span>'+cnt+' Aufgaben &middot; '+m.src+'</span></span>'
+       +   '<span class="badge'+(done?' done':'')+'">'+(done?done+"%":"Neu")+'</span>'
+       + '</button>';
+  }
+  document.getElementById("modList").innerHTML=h;
+}
+
+function paintSheet(){
+  var h="";
+  for(var i=0;i<SHEET.length;i++){
+    h += '<div class="sh" onclick="this.classList.toggle(&#39;open&#39;)"><b>'+SHEET[i].t+'</b><div class="body">'+SHEET[i].b+'</div></div>';
+  }
+  document.getElementById("sheetBox").innerHTML=h;
+}
+
+function prepare(src){
+  /* Kopie anlegen und Antworten mischen - die richtige Antwort darf nie
+     immer an derselben Stelle stehen. */
+  var q = {};
+  for(var k in src){ if(src.hasOwnProperty(k)){ q[k]=src[k]; } }
+  if(q.t==="mc" || q.t==="cl"){
+    var pack=[];
+    for(var i=0;i<src.o.length;i++){ pack.push({tx:src.o[i], ok:(i===src.c)}); }
+    shuffle(pack);
+    q.o=[]; q.c=0;
+    for(var j=0;j<pack.length;j++){ q.o.push(pack[j].tx); if(pack[j].ok){ q.c=j; } }
+  } else if(q.t==="tf"){
+    q.o=["Wahr","Falsch"];
+    q.c = src.c ? 0 : 1;
+  } else if(q.t==="or"){
+    q.sol = src.items.slice();
+    q.o = shuffle(src.items.slice());
+  }
+  return q;
+}
+
+function start(id){
+  touchDay();
+  S.mod=id; S.i=0; S.right=0; S.locked=false;
+  var pool=[];
+  for(var i=0;i<Q.length;i++){
+    if(id==="ALL" || Q[i].m===id){ pool.push(Q[i]); }
+  }
+  shuffle(pool);
+  if(id==="ALL" && pool.length>25){ pool=pool.slice(0,25); }
+  S.list=[];
+  for(var j=0;j<pool.length;j++){ S.list.push(prepare(pool[j])); }
+  go("sQuiz");
+  render();
+}
+
+function modName(id){
+  for(var i=0;i<MODS.length;i++){ if(MODS[i].id===id){ return MODS[i].ic+" "+MODS[i].name; } }
+  return "🎲 Gemischt";
+}
+function typeName(t){
+  if(t==="tf"){ return "✔ Wahr oder falsch"; }
+  if(t==="cl"){ return "✎ Lückentext"; }
+  if(t==="or"){ return "↕ Reihenfolge"; }
+  return "◉ Auswahl";
+}
+
+function render(){
+  var q=S.list[S.i];
+  S.locked=false; S.orderPos=0;
+  document.getElementById("qPos").textContent = "Frage "+(S.i+1)+" / "+S.list.length;
+  document.getElementById("qScore").innerHTML = "✅ "+S.right+" richtig";
+  document.getElementById("qFill").style.width = ((S.i)/S.list.length*100)+"%";
+
+  var h = '<div class="pills"><span class="pill">'+modName(q.m)+'</span><span class="pill t">'+typeName(q.t)+'</span></div>';
+  if(q.ctx){ h += '<div class="src">'+q.ctx+'</div>'; }
+  if(q.svg){ h += '<div class="fig">'+q.svg+(q.cap?'<div class="cap">'+q.cap+'</div>':'')+'</div>'; }
+  h += '<div class="q">'+q.q+'</div>';
+  if(q.t==="or"){ h += '<div class="src">Tippe die Felder in der richtigen Reihenfolge an.</div>'; }
+  h += '<div class="opts" id="optBox">';
+  var keys="ABCDEFGH";
+  for(var i=0;i<q.o.length;i++){
+    var left = (q.t==="or") ? '<span class="k">&bull;</span>' : '<span class="k">'+keys.charAt(i)+'</span>';
+    h += '<button class="opt" id="o'+i+'" onclick="pick('+i+')">'+left+'<span class="lbl">'+q.o[i]+'</span><span class="num" id="n'+i+'"></span><span class="mk" id="m'+i+'"></span></button>';
+  }
+  h += '</div><div id="fbBox"></div>';
+  document.getElementById("qCard").innerHTML=h;
+}
+
+function pick(i){
+  var q=S.list[S.i];
+  if(S.locked){ return; }
+
+  if(q.t==="or"){
+    var want = q.sol[S.orderPos];
+    if(q.o[i]===want){
+      var b=document.getElementById("o"+i);
+      b.classList.add("good"); b.disabled=true;
+      document.getElementById("m"+i).innerHTML="✅";
+      document.getElementById("n"+i).textContent=(S.orderPos+1)+".";
+      S.orderPos++;
+      if(S.orderPos===q.sol.length){ finish(true,q); }
+    } else {
+      var w=document.getElementById("o"+i);
+      w.classList.add("bad");
+      document.getElementById("m"+i).innerHTML="❌";
+      revealOrder(q);
+      finish(false,q);
+    }
+    return;
+  }
+
+  S.locked=true;
+  var ok = (i===q.c);
+  for(var k=0;k<q.o.length;k++){
+    var el=document.getElementById("o"+k);
+    el.disabled=true;
+    if(k===q.c){ el.classList.add("good"); document.getElementById("m"+k).innerHTML="✅"; }
+    else if(k===i){ el.classList.add("bad"); document.getElementById("m"+k).innerHTML="❌"; }
+    else { el.classList.add("dim"); }
+  }
+  finish(ok,q);
+}
+
+function revealOrder(q){
+  for(var p=0;p<q.sol.length;p++){
+    for(var i=0;i<q.o.length;i++){
+      if(q.o[i]===q.sol[p]){ document.getElementById("n"+i).textContent=(p+1)+"."; }
+    }
+  }
+  for(var j=0;j<q.o.length;j++){ document.getElementById("o"+j).disabled=true; }
+}
+
+function finish(ok,q){
+  S.locked=true;
+  if(ok){ S.right++; ST.xp=(ST.xp||0)+10; save(); }
+  document.getElementById("qScore").innerHTML = "✅ "+S.right+" richtig";
+  var right = (q.t==="or") ? "" : q.o[q.c];
+  var head = ok ? "✅ Richtig!" : ("❌ Falsch!" + (right ? " Richtig: "+right : " Siehe die Nummern."));
+  var h = '<div class="fb '+(ok?"ok":"no")+'"><b>'+head+'</b><i>'+(q.e||"")+'</i></div>';
+  h += '<button class="btn next" onclick="nextQ()">'+(S.i+1<S.list.length?"Weiter &rarr;":"Auswertung &rarr;")+'</button>';
+  document.getElementById("fbBox").innerHTML=h;
+  document.getElementById("fbBox").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
+function nextQ(){
+  S.i++;
+  if(S.i<S.list.length){ render(); } else { end(); }
+}
+
+function end(){
+  var pct = Math.round(S.right/S.list.length*100);
+  if(S.mod!=="ALL"){
+    if(!ST.done[S.mod] || ST.done[S.mod]<pct){ ST.done[S.mod]=pct; }
+    save();
+  }
+  document.getElementById("eRight").textContent = S.right+"/"+S.list.length;
+  document.getElementById("eQuote").textContent = pct+"%";
+  document.getElementById("eXp").textContent = ST.xp||0;
+  var ico="💪", t="Weiter üben!", s="Schau dir die Erklärungen noch einmal an.";
+  if(pct>=90){ ico="🏆"; t="Stark!"; s="Das sitzt. Du kannst in die Prüfung gehen."; }
+  else if(pct>=70){ ico="👏"; t="Gut gemacht!"; s="Fast alles sicher – die Reste noch einmal durchgehen."; }
+  else if(pct>=50){ ico="🙂"; t="Solide Basis"; s="Spiel das Modul gleich noch einmal, dann sitzt es."; }
+  document.getElementById("eIco").innerHTML=ico;
+  document.getElementById("eTitle").textContent=t;
+  document.getElementById("eSub").textContent=s;
+  document.getElementById("qFill").style.width="100%";
+  go("sEnd");
+}
+
+function again(){ start(S.mod); }
+function quit(){ if(confirm("Runde wirklich abbrechen?")){ go("sMods"); } }
+function resetAll(){
+  if(confirm("Wirklich allen Fortschritt löschen?")){
+    ST={xp:0,days:0,last:"",done:{}}; save(); paint();
+  }
+}
+
+paintSheet();
+paint();
+</script>
+</body>
+</html>
